@@ -29,8 +29,8 @@ export class Ball {
   update(dt) {
     if (this.owner) {
       const p = this.owner;
-      this.x = p.x + p.faceX * 15;
-      this.y = p.y + p.faceY * 15;
+      this.x = p.x + p.faceX * 18;
+      this.y = p.y + p.faceY * 18;
       this.vx = p.vx; this.vy = p.vy;
       this.z = 0; this.vz = 0;
       return;
@@ -54,12 +54,12 @@ export class Ball {
     // motion trail helps the ball read at speed
     for (let i = 0; i < this.trail.length; i++) {
       const t = this.trail[i];
-      ctx.fillStyle = `rgba(255,255,255,${0.05 + i * 0.012})`;
-      ctx.beginPath(); ctx.arc(t.x, t.y - t.z, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = `rgba(255,255,255,${0.09 + i * 0.02})`;
+      ctx.beginPath(); ctx.arc(t.x, t.y - t.z, 8.5, 0, Math.PI * 2); ctx.fill();
     }
     ctx.fillStyle = 'rgba(0,0,0,0.32)';
-    ctx.beginPath(); ctx.ellipse(this.x, this.y + 7, 10 - Math.min(4, this.z * 0.05), 4, 0, 0, Math.PI * 2); ctx.fill();
-    const r = 8 + this.z * 0.055;
+    ctx.beginPath(); ctx.ellipse(this.x, this.y + 7, 12 - Math.min(4, this.z * 0.05), 4, 0, 0, Math.PI * 2); ctx.fill();
+    const r = 10.5 + this.z * 0.055;
     ctx.fillStyle = '#ffffff';
     ctx.beginPath(); ctx.arc(this.x, this.y - this.z, r, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#222'; ctx.lineWidth = 1.4; ctx.stroke();

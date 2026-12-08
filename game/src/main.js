@@ -23,6 +23,7 @@ const scoreEl = document.getElementById('score');
 const clockEl = document.getElementById('clock');
 const staminaEl = document.getElementById('stamina-fill');
 const stateEl = document.getElementById('state-label');
+const statsEl = document.getElementById('stats');
 
 if (params.get('autostart') === '1' && !scene) match.start();
 
@@ -47,6 +48,7 @@ function frame(now) {
 
   scoreEl.textContent = `${TEAMS[0].short} ${match.score[0]} - ${match.score[1]} ${TEAMS[1].short}`;
   clockEl.textContent = match.clockText();
+  statsEl.textContent = `SHOTS ${match.shots[0]} - ${match.shots[1]} · PASSES ${match.passes[0]} - ${match.passes[1]}`;
   staminaEl.style.width = `${Math.round(match.stamina() * 100)}%`;
   staminaEl.style.background = match.stamina() < 0.25 ? '#ff5252' : '#7bf29b';
   stateEl.textContent =

@@ -14,6 +14,8 @@ export class Match {
     this.ball = new Ball();
     this.players = createTeams();
     this.score = [0, 0];
+    this.shots = [0, 0];
+    this.passes = [0, 0];
     this.clock = 0;
     this.state = 'title'; // title | playing | goal | paused | fulltime
     this.stateTimer = 0;
@@ -51,6 +53,8 @@ export class Match {
 
   start() {
     this.score = [0, 0];
+    this.shots = [0, 0];
+    this.passes = [0, 0];
     this.clock = 0;
     this.kickoff(0);
     this.state = 'playing';
@@ -65,14 +69,23 @@ export class Match {
       this.clock = 4;
     } else if (scene === 'attack') {
       this.clock = 67; this.score = [1, 0];
+      this.shots = [3, 1]; this.passes = [12, 9];
       this.stageAttack();
+    } else if (scene === 'shot') {
+      // A charged shot already in flight: ball airborne mid-way to goal with a
+      // trail behind it, keeper diving, power bar up, shooter drained.
+      this.clock = 88; this.score = [1, 0];
+      this.shots = [3, 1]; this.passes = [12, 9];
+      this.stageShot();
     } else if (scene === 'goal') {
       this.clock = 104; this.score = [2, 1];
+      this.shots = [5, 2]; this.passes = [16, 11];
       this.lastScorer = 0;
       this.stageAttack();
       this.onGoal(0, true);
     } else if (scene === 'fulltime') {
       this.clock = this.duration; this.score = [3, 2];
+      this.shots = [8, 5]; this.passes = [24, 19];
       this.state = 'fulltime';
       this.stageAttack();
     }
@@ -94,6 +107,33 @@ export class Match {
     this.ball.reset(carrier.x + 16, carrier.y);
     this.ball.owner = carrier;
     this.active = carrier;
+  }
+
+  stageShot() {
+    // Same attacking shape as stageAttack, then freeze a charged shot in flight.
+    this.stageAttack();
+    const shooter = this.active;
+    shooter.stamina = 0.55;
+    const gk = this.teamPlayers(1).find((p) => p.role === 'GK');
+    if (gk) { gk.x = PITCH.right - 26; gk.y = PITCH.midY + 6; gk.dive = this.ball.y > gk.y ? 1 : -1; }
+    // Ball airborne (z high) between shooter and the away goal, with a trail
+    // already drawn behind it so the flight reads in a still frame.
+    this.ball.owner = null;
+    this.ball.reset(990, 352);
+    this.ball.z = 55; this.ball.vz = 0;
+    this.ball.vx = 560; this.ball.vy = -30;
+    this.ball.lastTouch = shooter;
+    this.ball.trail = [];
+    for (let i = 0; i < 9; i++) {
+      const f = i / 9;
+      this.ball.trail.push({
+        x: shooter.x + 18 + (990 - shooter.x - 18) * f,
+        y: shooter.y + (352 - shooter.y) * f,
+        z: 55 * Math.sin(f * Math.PI * 0.5),
+      });
+    }
+    this.charging = true;
+    this.charge = 0.85;
   }
 
   onGoal(scoringTeam, staged = false) {
@@ -134,6 +174,7 @@ export class Match {
   }
 
   shootBall(player, dirX, dirY, power) {
+    this.shots[player.team]++;
     const goalY = PITCH.midY + (Math.random() - 0.5) * (GOAL.mouth - 30);
     const gx = dirX > 0 ? PITCH.right + 12 : PITCH.left - 12;
     this.ball.kick(gx - player.x, goalY - player.y + dirY * 60, power, power * 0.22, player);
@@ -223,7 +264,7 @@ export class Match {
       // cooldown stops the ball ping-ponging straight back.
       if (this.tackleCooldown <= 0) {
         const carrier = ball.owner;
-        const tackler = this.players.find((p) => p.team !== carrier.team && p.role !== 'GK' && dist(p, carrier) < 13);
+        const tackler = this.players.find((p) => p.team !== carrier.team && p.role !== 'GK' && dist(p, carrier) < 16);
         if (tackler && Math.random() < 0.4) {
           ball.owner = tackler;
           this.tackleCooldown = 1.4;
@@ -234,7 +275,7 @@ export class Match {
     }
     // A pass finds its intended receiver a little more easily.
     for (const p of this.players) {
-      const reach = p === this.passTarget ? 24 : 17;
+      const reach = p === this.passTarget ? 28 : 20;
       if (dist(p, ball) < reach && ball.z < 26) {
         if (p.role === 'GK' && ball.speed() > 340 && Math.random() < 0.72) {
           // parry: keeper beats the shot away
@@ -243,6 +284,7 @@ export class Match {
           return;
         }
         if (ball.speed() < 430 || p.role !== 'GK') {
+          if (p === this.passTarget) this.passes[p.team]++;
           ball.owner = p;
           ball.vx = 0; ball.vy = 0;
           this.passTarget = null;

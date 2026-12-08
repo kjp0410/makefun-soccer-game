@@ -52,32 +52,52 @@ export class Player {
     const x = this.x;
     const y = this.y + bob - jump;
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
-    ctx.beginPath(); ctx.ellipse(x, this.y + 11, 11, 4, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x, this.y + 14, 13, 5, 0, 0, Math.PI * 2); ctx.fill();
     if (this.dive !== 0) {
-      ctx.save(); ctx.translate(x, y); ctx.rotate(this.dive * 1.25);
-      ctx.fillStyle = kit.shirt; ctx.fillRect(-14, -5, 28, 10);
+      // Diving keeper: the whole figure goes horizontal toward the ball,
+      // head first, legs trailing — an upright body would hide the dive.
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(this.dive * 1.25);
+      ctx.fillStyle = this.role === 'GK' ? '#ffd94d' : kit.shirt;
+      ctx.fillRect(-16, -6, 32, 12);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 10px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(this.index + 1), 0, 3.5);
+      ctx.fillStyle = kit.skinTones[this.index % kit.skinTones.length];
+      ctx.beginPath(); ctx.arc(19, 0, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = kit.socks; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(-16, -3); ctx.lineTo(-26, -5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-16, 3); ctx.lineTo(-26, 6); ctx.stroke();
       ctx.restore();
+      return;
     }
     // legs
-    ctx.strokeStyle = kit.socks; ctx.lineWidth = 4;
-    const stride = Math.sin(this.runPhase * 6) * 5;
-    ctx.beginPath(); ctx.moveTo(x - 3, y + 4); ctx.lineTo(x - 3 + stride, y + 12); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(x + 3, y + 4); ctx.lineTo(x + 3 - stride, y + 12); ctx.stroke();
+    ctx.strokeStyle = kit.socks; ctx.lineWidth = 5;
+    const stride = Math.sin(this.runPhase * 6) * 6.5;
+    ctx.beginPath(); ctx.moveTo(x - 4, y + 5); ctx.lineTo(x - 4 + stride, y + 15); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x + 4, y + 5); ctx.lineTo(x + 4 - stride, y + 15); ctx.stroke();
     // body: shirt and shorts
     ctx.fillStyle = this.role === 'GK' ? '#ffd94d' : kit.shirt;
-    ctx.beginPath(); ctx.arc(x, y - 1, 9.5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y - 1, 12, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = kit.shorts;
-    ctx.fillRect(x - 7, y + 3, 14, 5);
+    ctx.fillRect(x - 9, y + 4, 18, 6);
+    // shirt number, so kits read at a glance
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 10px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(String(this.index + 1), x, y + 2.5);
     // head
     ctx.fillStyle = kit.skinTones[this.index % kit.skinTones.length];
-    ctx.beginPath(); ctx.arc(x, y - 12, 5.2, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y - 15, 6.5, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#20242c';
-    ctx.beginPath(); ctx.arc(x, y - 14.5, 5, Math.PI, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y - 18, 6.3, Math.PI, Math.PI * 2); ctx.fill();
     if (isActive) {
       ctx.strokeStyle = '#ffe93d'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(x, this.y + 2, 16 + Math.sin(time * 6) * 1.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, this.y + 2, 20 + Math.sin(time * 6) * 1.5, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = '#ffe93d';
-      ctx.beginPath(); ctx.moveTo(x - 5, this.y - 24); ctx.lineTo(x + 5, this.y - 24); ctx.lineTo(x, this.y - 17); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(x - 5, this.y - 29); ctx.lineTo(x + 5, this.y - 29); ctx.lineTo(x, this.y - 21); ctx.fill();
     }
   }
 }

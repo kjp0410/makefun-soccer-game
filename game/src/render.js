@@ -1,6 +1,7 @@
 // Pocket Pitch Cup - renderer: pitch, players, ball, confetti, banners and big screens.
 import { PITCH, TEAMS } from './config.js';
-import { drawStands, drawPitch } from './pitch.js';
+import { drawStands } from './crowd.js';
+import { drawPitch } from './pitch.js';
 
 export function render(ctx, match, time) {
   const celebrating = match.state === 'goal';
@@ -41,7 +42,7 @@ function drawConfetti(ctx, match) {
     ctx.translate(c.x, c.y);
     ctx.rotate(c.rot);
     ctx.fillStyle = c.color;
-    ctx.fillRect(-3, -2, 6, 4);
+    ctx.fillRect(-4.5, -3, 9, 6);
     ctx.restore();
   }
 }
